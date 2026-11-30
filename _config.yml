@@ -1,0 +1,84 @@
+# ───────────────────────────────────────────────
+#  Your details: edit everything in this block.
+# ───────────────────────────────────────────────
+title: Gunnar Bachelor                # browser tab + landing page
+description: Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+intro: >                              # opening text on the blog
+  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+  eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+subscribe_note: >
+  An occasional email when I publish something new. No tracking, and
+  you can unsubscribe in one click.
+
+# Where the subscribe form posts to: the listmonk instance on the droplet.
+# newsletter_list is the UUID of the public list (listmonk admin → Lists).
+newsletter_url: https://list.gunnarbachelor.com/subscription/form
+newsletter_list: d66cb111-36d9-4697-bf1f-3170c0fc9c90
+# Altcha bot check: a proof-of-work puzzle the visitor's browser solves on submit.
+# No third-party service; challenges come from listmonk itself.
+newsletter_captcha: https://list.gunnarbachelor.com/api/public/captcha/altcha
+newsletter_captcha_js: https://list.gunnarbachelor.com/public/static/altcha.umd.js
+
+about: >                              # About page text (Markdown)
+  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+  eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim
+  ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
+  aliquip ex ea commodo consequat.
+
+
+  Duis aute irure dolor in reprehenderit in voluptate velit esse
+  cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat
+  cupidatat non proident, sunt in culpa qui officia deserunt mollit
+  anim id est laborum.
+
+email: hello@gunnarbachelor.com
+links:
+  - label: X
+    url: https://x.com/gunnar_bachelor
+  - label: GitHub
+    url: https://github.com/gunnar-bachelor
+
+# Maintenance mode: set to true and every page (home, blog, posts, About,
+# 404) shows the landing animation with the text below instead of the
+# "read the blog" link. Set back to false to bring the site back.
+maintenance: true
+maintenance_text: coming soon
+
+# ───────────────────────────────────────────────
+#  Site settings
+# ───────────────────────────────────────────────
+# If the site lives at https://USERNAME.github.io, leave baseurl empty.
+# If it lives at https://USERNAME.github.io/REPO, set baseurl: "/REPO".
+url: ""                               # e.g. https://example.com (GitHub Pages fills this in if left empty)
+baseurl: ""
+
+markdown: kramdown
+
+# Used for X/Twitter share cards.
+twitter:
+  username: gunnar_bachelor
+  card: summary
+
+permalink: /blog/:title/
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+
+feed:
+  path: feed.xml
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
