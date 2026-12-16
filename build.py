@@ -3,6 +3,8 @@
 
     python3 build.py            # build into _site/
     python3 build.py --serve    # build, then serve on http://localhost:8000
+    python3 build.py --watch --serve [--port 8765]
+                                # rebuild on every change; open pages reload themselves
 
 Posts live in content/posts/*.md (front matter + Markdown + media shortcodes).
 Everything under static/ is copied verbatim. All internal URLs are relative,
@@ -11,10 +13,12 @@ so the output works at a domain root *or* a GitHub Pages project path.
 import datetime as dt
 import html
 import json
+import os
 import re
 import shutil
 import struct
 import sys
+import time
 from email.utils import format_datetime
 from pathlib import Path
 
@@ -22,6 +26,9 @@ ROOT = Path(__file__).resolve().parent
 CONTENT, STATIC, OUT = ROOT / "content", ROOT / "static", ROOT / "_site"
 CFG = json.loads((ROOT / "config.json").read_text())
 esc = html.escape
+WATCH = "--watch" in sys.argv
+# Injected only in --watch builds: poll the build stamp and reload when it changes.
+LIVE_RELOAD = """<script>(()=>{let v;setInterval(async()=>{try{const t=await(await fetch("/__build",{cache:"no-store"})).text();if(v&&t!==v)location.reload();v=t}catch(e){}},600)})()</script>"""
 
 
 # ---------------------------------------------------------------- helpers
@@ -334,6 +341,7 @@ def layout(title, body, root, *, desc="", image="", cls="", section=""):
   <button class="lb-next" aria-label="Next">→</button>
 </dialog>
 <script src="{root}assets/site.js" defer></script>
+{LIVE_RELOAD if WATCH else ""}
 </body>
 </html>
 """
@@ -378,16 +386,36 @@ def page_head(label, title, sub="", extra=""):
 </header>"""
 
 
+def signup():
+    """Newsletter form. Posts to Listmonk's public /subscription/form endpoint (no JS needed)."""
+    nl = CFG.get("newsletter") or {}
+    if not nl.get("listmonk_url") or not nl.get("lists"):
+        return ""
+    action = esc(nl["listmonk_url"].rstrip("/") + "/subscription/form")
+    lists = "".join(f'<input type="hidden" name="l" value="{esc(u)}">' for u in nl["lists"])
+    return f"""<section class="signup">
+  <h2 class="label">{esc(nl.get('heading', 'Newsletter'))}</h2>
+  <p class="signup-text">{esc(nl.get('text', ''))}</p>
+  <form class="signup-form" method="post" action="{action}">
+    <input type="hidden" name="nonce">{lists}
+    <label class="sr-only" for="signup-email">Email address</label>
+    <input id="signup-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+    <button type="submit">Subscribe →</button>
+  </form>
+</section>"""
+
+
 def render_index(posts):
     root = ""
     body = f"""<div class="sheet">
-{page_head(f"Index <span>/ {len(posts)} entries</span>", esc(CFG.get('tagline', CFG['title'])), esc(CFG['description']), controls(posts))}
+{page_head(f"Index <span>/ {len(posts)} entries</span>", esc(CFG.get('tagline', CFG['title'])), esc(CFG['description']))}
+{signup()}
 {grid(posts, root)}
 </div>"""
     return layout(CFG["title"], body, root, cls="home", section="index", image=posts[0].cover)
 
 
-def render_post(p, prev, nxt, more):
+def render_post(p):
     root = "../../"
     if p.cover_video:
         cover = (f'<video autoplay muted loop playsinline poster="{esc(link(p.cover, root))}">'
@@ -395,12 +423,6 @@ def render_post(p, prev, nxt, more):
     else:
         cover = img(p.cover, p.title, root) if p.cover else ""
     tags = ", ".join(f'<a href="{root}tags/{slugify(t)}/">{esc(t)}</a>' for t in p.tags)
-
-    def pn(q, label):
-        if not q:
-            return '<span class="pn empty"></span>'
-        return (f'<a class="pn" href="{q.url(root)}"><small>{label}</small>'
-                f'<span>{no(q)} — {esc(q.title)}</span></a>')
 
     body = f"""<article class="post sheet">
   <header class="post-head">
@@ -417,11 +439,7 @@ def render_post(p, prev, nxt, more):
   <div class="prose">
 {markdown(p.body, root)}
   </div>
-  <nav class="post-nav">{pn(prev, '← Previous')}{pn(nxt, 'Next →')}</nav>
-  <section class="more">
-    <h2 class="label">More</h2>
-    <div class="more-grid">{''.join(tile(q, root) for q in more)}</div>
-  </section>
+  {signup()}
 </article>"""
     return layout(p.title, body, root, desc=p.excerpt, image=p.cover, cls="post-page")
 
@@ -474,7 +492,8 @@ def render_page(path):
     body = f"""<article class="post page sheet">
   <header class="post-head"><p class="post-no">Page <span>/ {esc(meta['title'])}</span></p><h1>{esc(meta['title'])}</h1>
   {f'<p class="post-sub">{esc(meta["subtitle"])}</p>' if meta.get('subtitle') else ''}</header>
-  <div class="prose">{markdown(text, root)}</div></article>"""
+  <div class="prose">{markdown(text, root)}</div>
+  {signup() if path.stem == 'about' else ''}</article>"""
     return layout(meta["title"], body, root, cls="post-page", section=path.stem)
 
 
@@ -505,10 +524,15 @@ def write(path, text):
     path.write_text(text)
 
 
+def clean_out():
+    OUT.mkdir(exist_ok=True)
+    for child in OUT.iterdir():
+        shutil.rmtree(child) if child.is_dir() else child.unlink()
+
+
 def build():
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    shutil.copytree(STATIC, OUT)
+    clean_out()
+    shutil.copytree(STATIC, OUT, dirs_exist_ok=True)
     posts = sorted((Post(f) for f in (CONTENT / "posts").glob("*.md")
                     if not f.name.startswith("_")), key=lambda p: p.date, reverse=True)
     posts = [p for p in posts if not p.meta.get("draft")]
@@ -516,12 +540,8 @@ def build():
         p.num = n
 
     write(OUT / "index.html", render_index(posts))
-    for i, p in enumerate(posts):
-        nxt = posts[i - 1] if i > 0 else None
-        prev = posts[i + 1] if i + 1 < len(posts) else None
-        related = [q for q in posts if q is not p and set(q.tags) & set(p.tags)]
-        related += [q for q in posts if q is not p and q not in related]
-        write(OUT / "posts" / p.slug / "index.html", render_post(p, prev, nxt, related[:4]))
+    for p in posts:
+        write(OUT / "posts" / p.slug / "index.html", render_post(p))
 
     tagmap = {}
     for p in posts:
@@ -538,13 +558,14 @@ def build():
     write(OUT / "feed.xml", render_feed(posts))
     write(OUT / "404.html", render_404())
     (OUT / ".nojekyll").touch()
+    if WATCH:
+        (OUT / "__build").write_text(str(time.time()))
     print(f"Built {len(posts)} posts, {len(tagmap)} tags → {OUT.relative_to(ROOT)}/")
 
 
 def build_coming_soon():
     """Holding page for the live site: one page, no posts, no media, not indexed."""
-    if OUT.exists():
-        shutil.rmtree(OUT)
+    clean_out()
     shutil.copytree(STATIC / "assets", OUT / "assets")
     site = esc(CFG["title"])
     page = f"""<!doctype html>
@@ -575,12 +596,47 @@ def build_coming_soon():
     print(f"Built coming-soon page → {OUT.relative_to(ROOT)}/")
 
 
+def snapshot():
+    """Fingerprint of every source file: (path, mtime, size)."""
+    files = [ROOT / "config.json", ROOT / "build.py"]
+    for d in (CONTENT, STATIC):
+        files += [f for f in d.rglob("*") if f.is_file()]
+    return {(str(f), f.stat().st_mtime_ns, f.stat().st_size) for f in files if f.exists()}
+
+
+def serve(port):
+    import functools
+    import http.server
+    import threading
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
+    handler.func.log_message = lambda *a: None
+    server = http.server.ThreadingHTTPServer(("", port), handler)
+    print(f"Serving on http://localhost:{port}  (Ctrl+C to stop)", flush=True)
+    if WATCH:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+    else:
+        server.serve_forever()
+
+
 if __name__ == "__main__":
+    port = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else 8000
+    if WATCH:
+        try:
+            build()
+        except Exception as e:  # keep watching even if a post is broken
+            print(f"Build failed: {e!r}", flush=True)
+        if "--serve" in sys.argv:
+            serve(port)
+        print("Watching content/, static/, config.json and build.py for changes…", flush=True)
+        before = snapshot()
+        while True:
+            time.sleep(0.4)
+            now = snapshot()
+            if now != before:
+                time.sleep(0.15)  # let editors finish writing
+                # Restart the process so changes to build.py and config.json take effect.
+                print(f"Change detected ({time.strftime('%H:%M:%S')}), rebuilding…", flush=True)
+                os.execv(sys.executable, [sys.executable] + sys.argv)
     build_coming_soon() if "--coming-soon" in sys.argv else build()
     if "--serve" in sys.argv:
-        import functools
-        import http.server
-        port = 8000
-        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
-        print(f"Serving on http://localhost:{port}  (Ctrl+C to stop)")
-        http.server.ThreadingHTTPServer(("", port), handler).serve_forever()
+        serve(port)

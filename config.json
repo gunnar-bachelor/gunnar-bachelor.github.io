@@ -4,5 +4,13 @@
   "site_url": "https://gunnar-bachelor.github.io",
   "base_path": "/",
   "footer": "Placeholder content. Replace everything in content/.",
-  "tagline": "Images, motion and words."
+  "tagline": "Images, motion and words.",
+  "newsletter": {
+    "listmonk_url": "https://lists.example.com",
+    "lists": [
+      "00000000-0000-0000-0000-000000000000"
+    ],
+    "heading": "Newsletter",
+    "text": "New entries by email. No more than once a month, unsubscribe any time."
+  }
 }

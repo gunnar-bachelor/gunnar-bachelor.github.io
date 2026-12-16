@@ -4,6 +4,7 @@ Zero-dependency static blog for GitHub Pages. Python 3.12+ standard library only
 
 ```bash
 python3 build.py --serve     # build to _site/ and preview at http://localhost:8000
+python3 build.py --watch --serve --port 8765   # rebuild on every change; open pages reload themselves
 ```
 
 ## Deploying to GitHub Pages
@@ -54,9 +55,26 @@ ffmpeg -i in.mov -vf scale=1280:-2 -c:v libx264 -crf 26 -preset slow -movflags +
 For long or large videos, upload to YouTube or Vimeo and embed them.
 
 ## Design
-Swiss/brutalist and dark-only. Blocks sit on a centre axis and the text inside them is flush left. Sans serif only (Inter Tight + Inter), hairline rules, near-black background with one signal red (`--accent`). The index is a 2-column image grid with type filters. Every page uses the same centred column (`--col`) and the same header block: a label line, title, subtitle, and a hairline row (post metadata on posts, filters on the index). The header bar and footer align to the column edges, and the index, tag pages and the "More" row on posts all use the same 2-column grid. All styling is in `static/assets/style.css`, and the variables at the top control the palette, widths and fonts.
+Swiss/brutalist and dark-only. Blocks sit on a centre axis and the text inside them is flush left. Sans serif only (Inter Tight + Inter), hairline rules, near-black background with one signal red (`--accent`). The index is a 2-column image grid with type filters. Every page uses the same centred column (`--col`) and the same header block: a label line, title, subtitle, and a hairline row (post metadata on posts, filters on the index). The header bar and footer align to the column edges, and the index and tag pages share the same 2-column grid. Posts end with the newsletter signup. All styling is in `static/assets/style.css`, and the variables at the top control the palette, widths and fonts.
 
 ## Dummy content
 **Coming-soon mode:** the workflow currently runs `python build.py --coming-soon`, which publishes only a holding page (not indexed by search engines). Remove `--coming-soon` from `.github/workflows/pages.yml` to launch the full site. Local builds are unaffected.
 
 `scripts/make_media.sh` and `scripts/make_posts.py` generated the placeholder media and posts. Delete `content/posts/*`, `static/media/*` and `scripts/` once you have real content.
+
+## Newsletter (Listmonk)
+
+A signup form sits between the header and the grid on the index, at the end of each post and on the About page. It's a plain HTML form that posts to Listmonk's public `/subscription/form` endpoint, so no JavaScript or CORS setup is needed. Configure it in `config.json`:
+
+```json
+"newsletter": {
+  "listmonk_url": "https://lists.example.com",
+  "lists": ["your-list-uuid"],
+  "heading": "Newsletter",
+  "text": "New entries by email…"
+}
+```
+
+- Find the list UUID in Listmonk under **Lists → (your list)**. The list must be **Public** to accept form signups. Use **Double opt-in** so subscribers confirm by email.
+- After submitting, visitors land on Listmonk's own confirmation page.
+- Remove the `newsletter` block (or empty `listmonk_url`) to hide the forms.
