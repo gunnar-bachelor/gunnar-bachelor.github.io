@@ -5,7 +5,6 @@ date: 2026-12-12
 kind: mixed
 tags: [meta, guide]
 cover: /media/img/img-13.jpg
-featured: true
 ---
 This post is a style guide in disguise. Every block that the generator understands appears below at least once, so when you change the design you can open this page and see whether anything broke. Write posts in plain Markdown; the media blocks are one-line shortcodes so they stay readable in a text editor.
 
@@ -21,11 +20,11 @@ Every block on this page — images, video, galleries, code — shares one colum
 
 ## Galleries
 
-Wrap image lines in a `:::gallery` block. Frames are cropped to a uniform 4:5 grid, two across, matching the index.
+Wrap image lines in a `:::gallery` block. Frames are cropped to a uniform square grid, two across, matching the index.
 
 :::gallery
 ![](/media/img/img-03.jpg "Gallery frames are")
-![](/media/img/img-07.jpg "cropped to 4:5")
+![](/media/img/img-07.jpg "cropped to a square")
 ![](/media/img/img-05.jpg)
 ![](/media/img/img-09.jpg "captions sit below")
 ![](/media/img/img-11.jpg)

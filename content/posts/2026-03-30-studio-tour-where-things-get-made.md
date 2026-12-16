@@ -8,7 +8,7 @@ cover: /media/img/img-24.jpg
 ---
 On the last evening, the light did something I've only seen a handful of times: it went pink, then violet, then a strange luminous grey that made everything look hand-tinted. Nobody else on the beach seemed to notice.
 
-![](/media/img/img-08.jpg "Where it started."){.wide}
+![](/media/img/img-08.jpg "Where it started.")
 
 There's a version of this hobby that's all about gear, and I understand the appeal. But the photographs I return to were almost all taken with whatever was in my pocket at the time.
 

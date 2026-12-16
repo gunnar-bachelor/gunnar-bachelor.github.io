@@ -10,7 +10,7 @@ I went out before sunrise with one lens and no plan. The streets were still wet 
 
 I tried to describe the place to a friend afterwards and couldn't. So here are the pictures instead, in roughly the order they were taken, with as little commentary as I can manage.
 
-![](/media/img/img-14.jpg "First light, before anyone else was awake."){.wide}
+![](/media/img/img-14.jpg "First light, before anyone else was awake.")
 
 ## What I brought
 
@@ -20,7 +20,7 @@ Most of what I know about colour I learned by getting it wrong. Too warm, too co
 
 Code and photography have more in common than people think. Both reward patience, both punish shortcuts, and both are mostly about deciding what to leave out.
 
-![](/media/img/img-18.jpg "The colour shifted every few minutes."){.full}
+![](/media/img/img-18.jpg "The colour shifted every few minutes.")
 
 ## Things I'd change
 

@@ -5,6 +5,12 @@
   "base_path": "/",
   "footer": "Placeholder content. Replace everything in content/.",
   "tagline": "Images, motion and words.",
+  "social": [
+    {
+      "label": "X",
+      "url": "https://x.com/YOUR_HANDLE"
+    }
+  ],
   "newsletter": {
     "listmonk_url": "https://lists.example.com",
     "lists": [

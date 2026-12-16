@@ -9,7 +9,7 @@ cover_video: /media/video/mandelbrot.mp4
 ---
 The workshop is small, cluttered, and badly lit, and I love it more than any studio I've rented. Everything within reach, nothing precious, plenty of room to make mistakes.
 
-::video src="/media/video/mandelbrot.mp4" caption="The full clip. Hit play, or scrub through it." size="wide"
+::video src="/media/video/mandelbrot.mp4" caption="The full clip. Hit play, or scrub through it."
 
 ## The long way round
 

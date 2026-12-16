@@ -9,7 +9,7 @@ On the last evening, the light did something I've only seen a handful of times: 
 
 Simple rules, repeated many times, produce astonishing complexity. That's true of cellular automata, of fractals, of weather, and maybe of most good habits.
 
-::youtube id="aqz-KE-bpKQ" caption="A good example of pacing: Big Buck Bunny (CC-BY Blender Foundation)." size="wide"
+::youtube id="aqz-KE-bpKQ" caption="A good example of pacing: Big Buck Bunny (CC-BY Blender Foundation)."
 
 ## Things I'd change
 

@@ -1,14 +1,5 @@
-// Parallax — small progressive enhancements; the site works without JS.
+// Small progressive enhancements; the site works without JS.
 (() => {
-  // ---- filter by type
-  const chips = document.querySelectorAll("[data-filter]");
-  chips.forEach(c => c.addEventListener("click", () => {
-    chips.forEach(x => x.setAttribute("aria-pressed", x === c));
-    document.querySelectorAll("main > .grid .tile").forEach(t => {
-      t.hidden = c.dataset.filter !== "all" && t.dataset.kind !== c.dataset.filter;
-    });
-  }));
-
   // ---- tiles: play a muted preview on hover when the post has a cover video
   document.querySelectorAll(".tile").forEach(t => {
     const v = t.querySelector(".tile-preview");

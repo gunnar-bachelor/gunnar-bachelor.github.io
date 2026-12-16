@@ -10,7 +10,7 @@ I tried to describe the place to a friend afterwards and couldn't. So here are t
 
 The workshop is small, cluttered, and badly lit, and I love it more than any studio I've rented. Everything within reach, nothing precious, plenty of room to make mistakes.
 
-![](/media/img/img-17.jpg "First light, before anyone else was awake."){.wide}
+![](/media/img/img-17.jpg "First light, before anyone else was awake.")
 
 ## What went wrong
 
@@ -20,7 +20,7 @@ The camera was secondhand, the film expired, and the light meter optimistic at b
 
 We set off later than planned, which turned out to be lucky. By the time we reached the pass the fog had lifted, and the whole valley opened up beneath us like a page being turned.
 
-![](/media/img/img-32.jpg "The colour shifted every few minutes."){.full}
+![](/media/img/img-32.jpg "The colour shifted every few minutes.")
 
 ## Small details
 

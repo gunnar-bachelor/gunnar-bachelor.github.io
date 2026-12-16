@@ -9,7 +9,7 @@ cover_video: /media/video/life.mp4
 ---
 If there's a lesson in any of this, it's to carry the camera even when you don't feel like it. The days you don't feel like it are usually the days something happens.
 
-::video src="/media/video/life.mp4" caption="The full clip. Hit play, or scrub through it." size="wide"
+::video src="/media/video/life.mp4" caption="The full clip. Hit play, or scrub through it."
 
 ## Looking back
 

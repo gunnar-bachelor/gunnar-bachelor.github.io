@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Parallax — Swiss / brutalist, dark. Sans serif, hairlines, one signal colour.
-   Blocks sit on a centre axis; text inside them is flush left.
+   Swiss / brutalist, dark only. Sans serif, hairlines, one signal colour.
+   Every page is one centred column; text inside it is flush left.
    ========================================================================== */
 
 :root {
@@ -12,7 +12,7 @@
   --accent: #ff2d00;
   --pad: clamp(1rem, 2.2vw, 2rem);
   --gap: clamp(.75rem, 1.4vw, 1.25rem);
-  --col: 44rem;    /* the single column used by post pages */
+  --col: 44rem;    /* the single column every page uses */
   --sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --display: "Inter Tight", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
@@ -35,7 +35,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: var(--pad); top: .5rem; z-index: 99; background: var(--fg); color: var(--bg); padding: .4rem .8rem; }
-.bar, .controls, .tile-cap, .post-no, .post-meta, .foot, .archive, figcaption, .label { font-size: .8125rem; }
+.bar, .tile-cap, .post-no, .post-meta, .foot, .archive, figcaption, .label { font-size: .8125rem; }
 
 /* --------------------------------------------------------------- page frame
    Every page lives in one centred column (--col). The bar and footer span the
@@ -51,12 +51,14 @@ main { max-width: calc(var(--col) + var(--pad) * 2); margin: 0 auto; padding-inl
 }
 .brand { font-weight: 700; letter-spacing: -.01em; text-transform: uppercase; }
 .nav { display: flex; gap: 1.4rem; }
+.bar a { white-space: nowrap; }
 .nav a { color: var(--muted); }
 .nav a:hover, .nav a[aria-current] { color: var(--fg); }
 .nav a[aria-current]::before { content: "■ "; color: var(--accent); font-size: .7em; vertical-align: .1em; }
+.social { display: flex; gap: 1.4rem; padding-left: 1.4rem; border-left: 1px solid var(--soft); }
 
 /* --------------------------------------------------------------- shared page header
-   Used by posts, the index, archive, tags: label line, title, subtitle, hairline row. */
+   Every page: label line, title, optional subtitle (and post metadata on posts). */
 .post-head { display: grid; gap: 1.25rem; }
 .post-no { margin: 0; }
 .post-no span { color: var(--muted); }
@@ -65,20 +67,9 @@ main { max-width: calc(var(--col) + var(--pad) * 2); margin: 0 auto; padding-inl
 .post-sub { margin: 0; color: var(--muted); font: 500 1.25rem/1.35 var(--display); letter-spacing: -.015em; text-wrap: pretty; }
 .post-sub a { color: var(--fg); text-decoration: underline; }
 
-/* the hairline row: post metadata on posts, filters on the index */
-.post-meta, .controls { margin: .75rem 0 0; border-block: 1px solid var(--line); }
-.controls { padding: .75rem 0; }
-.filters { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
-.filters button { color: var(--muted); }
-.filters button:hover, .filters button[aria-pressed="true"] { color: var(--fg); }
-.filters button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
-.filters sup { font-size: .65em; color: var(--muted); }
-
 /* --------------------------------------------------------------- 2-column image grid
-   Same grid on the index, tag pages and "More" at the end of posts. */
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem var(--gap); }
-.grid { margin-top: 2.5rem; }
-.tile[hidden] { display: none; }
+   Index and tag pages. Square tiles; galleries inside posts match. */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem var(--gap); margin-top: 2.5rem; }
 .tile a { display: block; }
 .tile-media { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--soft); }
 .tile-media img, .tile-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -101,9 +92,9 @@ main { max-width: calc(var(--col) + var(--pad) * 2); margin: 0 auto; padding-inl
 
 /* --------------------------------------------------------------- post
    One column, one width, one left edge. Everything on the page — header,
-   meta, cover, text, images, video, galleries, code, nav — shares --col.
+   meta, cover, text, images, video, galleries, code — shares --col.
    Vertical rhythm: text blocks are 1.25em apart, media blocks 2.5rem. */
-.post-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+.post-meta { margin: .75rem 0 0; border-block: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
 .post-meta > div { padding: .6rem 0; }
 .post-meta > div + div { border-left: 1px solid var(--soft); padding-left: .8rem; }
 .post-meta dt, .post-meta dd { margin: 0; }
@@ -142,7 +133,7 @@ main { max-width: calc(var(--col) + var(--pad) * 2); margin: 0 auto; padding-inl
 .note > * { margin: 0 0 1em; }
 .note > :last-child { margin-bottom: 0; }
 
-/* media: always the full column width ({.wide} / {.full} are accepted but render the same) */
+/* media: always the full column width */
 .prose figure img, .prose figure video { width: 100%; }
 .prose figure img[data-zoom], .post-cover img[data-zoom] { cursor: zoom-in; }
 figcaption { color: var(--muted); margin-top: .6rem; line-height: 1.4; }
@@ -154,7 +145,7 @@ figcaption::before { content: "↑ "; }
 
 .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
 .gallery figure { margin: 0; }
-.gallery img { aspect-ratio: 4 / 5; object-fit: cover; }
+.gallery img { aspect-ratio: 1 / 1; object-fit: cover; }
 
 .compare { position: relative; overflow: hidden; user-select: none; }
 .compare-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
@@ -164,7 +155,6 @@ figcaption::before { content: "↑ "; }
 .compare::before { content: "↔"; position: absolute; top: 50%; left: var(--pos); translate: -50% -50%; z-index: 2; width: 2.4rem; height: 2.4rem; background: #fff; color: #000; display: grid; place-items: center; pointer-events: none; }
 .compare-label { position: absolute; top: 0; padding: .35rem .55rem; background: #fff; color: #000; font-size: .75rem; pointer-events: none; }
 .compare-label.l { left: 0; } .compare-label.r { right: 0; }
-
 
 /* --------------------------------------------------------------- archive, tags */
 .archive, .taglist { list-style: none; margin: 2.5rem 0 0; padding: 0; border-top: 1px solid var(--line); }
@@ -202,9 +192,28 @@ dialog.lightbox::backdrop { background: transparent; }
 .lb-prev, .lb-next { top: 50%; translate: 0 -50%; font-size: 1.5rem; }
 .lb-prev { left: 0; } .lb-next { right: 0; }
 
+/* --------------------------------------------------------------- newsletter signup (Listmonk)
+   Under the header on the index; at the bottom of posts, archive, tags and About. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.signup { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.post-head + .signup { margin-top: 2.5rem; }
+.signup .label { font: 400 .8125rem var(--sans); letter-spacing: 0; color: var(--muted); margin: 0 0 1rem; }
+.signup-text { font: 600 clamp(1.25rem, 2.5vw, 1.6rem)/1.2 var(--display); letter-spacing: -0.02em; margin: 0 0 1.5rem; max-width: 30ch; }
+.signup-form { display: flex; }
+.signup-form input[type="email"] { flex: 1; min-width: 0; font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--line); border-right: 0; border-radius: 0; padding: .8rem 1rem; }
+.signup-form input[type="email"]::placeholder { color: var(--muted); }
+.signup-form input[type="email"]:focus-visible { outline: none; border-color: var(--accent); }
+.signup-form button { background: var(--fg); color: var(--bg); padding: .8rem 1.25rem; font-weight: 600; border: 1px solid var(--fg); }
+.signup-form button:hover { background: var(--accent); border-color: var(--accent); color: var(--fg); }
+
+/* --------------------------------------------------------------- coming-soon holding page (build.py --coming-soon) */
+.soon { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.soon main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; text-align: center; }
+
 /* --------------------------------------------------------------- small screens */
 @media (max-width: 860px) {
-  .nav { gap: .9rem; }
+  .nav, .social { gap: .9rem; }
+  .social { padding-left: .9rem; }
   .archive li > a, .archive li.head { grid-template-columns: 2.5rem 1fr 5.5rem; }
   .archive .th, .archive .k { display: none; }
   .foot { grid-template-columns: 1fr 1fr; }
@@ -218,25 +227,11 @@ dialog.lightbox::backdrop { background: transparent; }
   .post-meta > div:nth-child(odd) { border-left: 0; padding-left: 0; }
   .post-meta > div:nth-child(n+3) { border-top: 1px solid var(--soft); }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-
-/* Coming-soon holding page (build.py --coming-soon) */
-.soon { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
-.soon main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; text-align: center; }
-
-/* Newsletter signup (Listmonk) */
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.signup { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
-.signup .label { font: 400 .8125rem var(--sans); letter-spacing: 0; color: var(--muted); margin: 0 0 1rem; }
-.post-head + .signup { margin-top: 2.5rem; }  /* index: directly under the header */
-.signup-text { font: 600 clamp(1.25rem, 2.5vw, 1.6rem)/1.2 var(--display); letter-spacing: -0.02em; margin: 0 0 1.5rem; max-width: 30ch; }
-.signup-form { display: flex; }
-.signup-form input[type="email"] { flex: 1; min-width: 0; font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--line); border-right: 0; border-radius: 0; padding: .8rem 1rem; }
-.signup-form input[type="email"]::placeholder { color: var(--muted); }
-.signup-form input[type="email"]:focus-visible { outline: none; border-color: var(--accent); }
-.signup-form button { background: var(--fg); color: var(--bg); padding: .8rem 1.25rem; font-weight: 600; border: 1px solid var(--fg); }
-.signup-form button:hover { background: var(--accent); border-color: var(--accent); color: var(--fg); }
 @media (max-width: 480px) {
+  .bar { flex-wrap: wrap; row-gap: .45rem; padding-block: .7rem; }
+  .nav { width: 100%; }
+  .ext { display: none; }
   .signup-form { flex-direction: column; }
   .signup-form input[type="email"] { border-right: 1px solid var(--line); border-bottom: 0; }
 }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

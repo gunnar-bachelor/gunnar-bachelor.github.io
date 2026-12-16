@@ -9,7 +9,7 @@ cover_video: /media/video/cellauto.mp4
 ---
 Simple rules, repeated many times, produce astonishing complexity. That's true of cellular automata, of fractals, of weather, and maybe of most good habits.
 
-::video src="/media/video/cellauto.mp4" caption="The full clip. Hit play, or scrub through it." size="wide"
+::video src="/media/video/cellauto.mp4" caption="The full clip. Hit play, or scrub through it."
 
 ## Things I'd change
 

@@ -9,7 +9,7 @@ cover_video: /media/video/kenburns-a.mp4
 ---
 I keep a small notebook for things that don't make it into photographs: the smell of a bakery at 6am, the sound of a tram turning, a phrase overheard on a bench. Later they turn into captions, or titles, or nothing at all.
 
-::video src="/media/video/kenburns-a.mp4" caption="The full clip. Hit play, or scrub through it." size="wide"
+::video src="/media/video/kenburns-a.mp4" caption="The full clip. Hit play, or scrub through it."
 
 ## How it was made
 

@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Zero-dependency static blog generator.
+"""Zero-dependency static blog generator (Python 3.12+, standard library only).
 
-    python3 build.py            # build into _site/
-    python3 build.py --serve    # build, then serve on http://localhost:8000
-    python3 build.py --watch --serve [--port 8765]
-                                # rebuild on every change; open pages reload themselves
+    python3 build.py                  # build the full site into _site/
+    python3 build.py --serve          # build, then serve on http://localhost:8000
+    python3 build.py --watch --serve  # rebuild on every change; open pages reload themselves
+    python3 build.py --coming-soon    # build only the holding page (used by the deploy workflow)
+    --port N                          # serve on another port
 
-Posts live in content/posts/*.md (front matter + Markdown + media shortcodes).
-Everything under static/ is copied verbatim. All internal URLs are relative,
-so the output works at a domain root *or* a GitHub Pages project path.
+Posts live in content/posts/*.md (front matter + Markdown + media shortcodes),
+pages in content/pages/*.md. Everything under static/ is copied verbatim.
+Internal links are relative, so the output works at a domain root or a
+GitHub Pages project path.
 """
 import datetime as dt
 import html
@@ -127,14 +129,15 @@ def figure(inner, caption, cls, root):
     return f'<figure class="{cls}">{inner}{cap}</figure>'
 
 
-IMG_LINE = re.compile(r'!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)(?:\{\.([\w-]+)\})?$')
+# A trailing {.class} (e.g. the old {.wide}) is still accepted but ignored: everything is column width.
+IMG_LINE = re.compile(r'!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)(?:\{\.[\w-]+\})?$')
 
 
 def shortcode(line, root):
     """::video  ::loop  ::youtube  ::vimeo  ::compare  -- one line each."""
     name, _, rest = line.partition(" ")
     a = attrs(rest)
-    size, cap = a.get("size", ""), a.get("caption", "")
+    cap = a.get("caption", "")
     if name in ("video", "loop"):
         src = a["src"]
         poster = a.get("poster") or re.sub(r"\.\w+$", ".jpg", src)
@@ -143,25 +146,25 @@ def shortcode(line, root):
                  else 'controls playsinline preload="metadata"')
         inner = (f'<video {flags}{poster_attr}><source src="{esc(link(src, root))}" '
                  f'type="video/mp4">Your browser does not support video.</video>')
-        return figure(inner, cap, f"media video {name} {size}".strip(), root)
+        return figure(inner, cap, f"media video {name}", root)
     if name in ("youtube", "vimeo"):
         url = (f"https://www.youtube-nocookie.com/embed/{a['id']}" if name == "youtube"
                else f"https://player.vimeo.com/video/{a['id']}")
         inner = (f'<div class="embed"><iframe src="{url}" title="{esc(cap or name)}" loading="lazy" '
                  'allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" '
                  "allowfullscreen></iframe></div>")
-        return figure(inner, cap, f"media embed-fig {size}".strip(), root)
+        return figure(inner, cap, "media embed-fig", root)
     if name == "compare":
         inner = (f'<div class="compare" style="--pos:50%">{img(a["after"], "After", root, False)}'
                  f'<div class="compare-before">{img(a["before"], "Before", root, False)}</div>'
                  '<input type="range" min="0" max="100" value="50" aria-label="Drag to compare">'
                  '<span class="compare-label l">Before</span><span class="compare-label r">After</span></div>')
-        return figure(inner, cap, f"media {size}".strip(), root)
+        return figure(inner, cap, "media", root)
     return f"<!-- unknown shortcode {esc(name)} -->"
 
 
 def container(kind, lines, root):
-    """:::gallery / :::wide-gallery / :::note / :::pullquote blocks."""
+    """:::gallery / :::note / :::pullquote blocks."""
     if kind.endswith("gallery"):
         items = []
         for ln in lines:
@@ -170,8 +173,7 @@ def container(kind, lines, root):
                 alt, src, title = m.group(1), m.group(2), m.group(3)
                 cap = f"<figcaption>{inline(title, root)}</figcaption>" if title else ""
                 items.append(f"<figure>{img(src, alt, root)}{cap}</figure>")
-        cls = "gallery wide" if kind == "gallery" else "gallery full"
-        return f'<div class="{cls}">{"".join(items)}</div>'
+        return f'<div class="gallery">{"".join(items)}</div>'
     if kind == "pullquote":
         return f'<aside class="pullquote">{inline(" ".join(l.strip() for l in lines), root)}</aside>'
     return f'<aside class="note">{markdown(chr(10).join(lines), root)}</aside>'
@@ -238,8 +240,8 @@ def markdown(text, root):
             continue
         m = IMG_LINE.match(s)
         if m and not para:
-            alt, src, title, cls = m.groups()
-            out.append(figure(img(src, alt, root), title or "", f"media {cls or ''}".strip(), root))
+            alt, src, title = m.groups()
+            out.append(figure(img(src, alt, root), title or "", "media", root))
             i += 1; continue
         if s.startswith("<") and not para:
             buf = []
@@ -265,7 +267,6 @@ class Post:
         self.cover = meta.get("cover", "")
         self.cover_video = meta.get("cover_video", "")
         self.subtitle = meta.get("subtitle", "")
-        self.featured = meta.get("featured", False)
         plain = re.sub(r"(:::?\S.*|!\[.*?\]\(.*?\)|```.*?```|<[^>]+>|[#*_>`\[\]])", " ", body, flags=re.S)
         words = len(plain.split())
         media = len(re.findall(r"(!\[|::video|::youtube|::vimeo|::loop|::compare)", body))
@@ -281,10 +282,6 @@ class Post:
         return f"{root}posts/{self.slug}/"
 
 
-def nice_date(d):
-    return d.strftime("%b %-d, %Y")
-
-
 # ---------------------------------------------------------------- templates
 KIND_LABEL = {"video": "Video", "photo": "Photo", "essay": "Text", "mixed": "Mixed"}
 
@@ -293,16 +290,27 @@ def no(p):
     return f"{p.num:03d}"
 
 
-def layout(title, body, root, *, desc="", image="", cls="", section=""):
+def absolute(path):
+    """Full public URL for a site path such as 'posts/x/' or '/media/a.jpg'."""
+    return CFG["site_url"].rstrip("/") + "/" + path.lstrip("/")
+
+
+def layout(title, body, root, *, path=None, desc="", image="", cls="", section=""):
     site = CFG["title"]
     full_title = f"{esc(title)} — {esc(site)}" if title != site else esc(site)
-    og = f'<meta property="og:image" content="{esc(CFG["site_url"].rstrip("/") + image)}">' if image else ""
+    url = esc(absolute(path)) if path is not None else ""
+    canonical = (f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">'
+                 if url else '<meta name="robots" content="noindex">')
+    og = (f'<meta property="og:image" content="{esc(absolute(image))}">\n'
+          '<meta name="twitter:card" content="summary_large_image">') if image else ""
     def links(items):
         return "".join(
             f'<a href="{root}{href}"{" aria-current=\"page\"" if key == section else ""}>{label}</a>'
             for key, label, href in items)
     nav = links([("index", "Index", ""), ("archive", "Archive", "archive/"),
                  ("tags", "Tags", "tags/"), ("about", "About", "about/")])
+    social = "".join(f'<a href="{esc(s["url"])}" rel="me noopener" target="_blank">{esc(s["label"])}<span class="ext"> ↗</span></a>'
+                     for s in CFG.get("social", []) if s.get("url"))
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -310,6 +318,9 @@ def layout(title, body, root, *, desc="", image="", cls="", section=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{full_title}</title>
 <meta name="description" content="{esc(desc or CFG['description'])}">
+{canonical}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{esc(site)}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc or CFG['description'])}">
 {og}
@@ -323,14 +334,14 @@ def layout(title, body, root, *, desc="", image="", cls="", section=""):
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
   <a class="brand" href="{root}">{esc(site)}</a>
-  <nav class="nav">{nav}</nav>
+  <nav class="nav">{nav}{f'<span class="social">{social}</span>' if social else ""}</nav>
 </header>
 <main id="main">
 {body}
 </main>
 <footer class="foot">
   <span>{esc(site)} © {dt.date.today().year}</span>
-  <span>{esc(CFG['footer'])}</span>
+  {f"<span>{esc(CFG['footer'])}</span>" if CFG.get('footer') else ''}
   <a href="{root}feed.xml">RSS</a>
   <a href="#main">Top ↑</a>
 </footer>
@@ -351,7 +362,7 @@ def tile(p, root):
     prev = (f'<video class="tile-preview" muted loop playsinline preload="none" '
             f'data-src="{esc(link(p.cover_video, root))}"></video>') if p.cover_video else ""
     media = img(p.cover, "", root, False) if p.cover else '<span class="tile-blank"></span>'
-    return f"""<article class="tile" data-kind="{p.kind}">
+    return f"""<article class="tile">
   <a href="{p.url(root)}">
     <div class="tile-media">{media}{prev}
       <span class="tile-hover"><time datetime="{p.date}">{p.date:%d.%m.%Y}</time><span>{p.minutes} min</span></span>
@@ -366,18 +377,8 @@ def grid(posts, root):
     return f'<section class="grid">{"".join(tile(p, root) for p in posts)}</section>'
 
 
-def controls(posts):
-    counts = {k: sum(p.kind == k for p in posts) for k in KIND_LABEL}
-    chips = [f'<button type="button" data-filter="all" aria-pressed="true">All <sup>{len(posts)}</sup></button>']
-    chips += [f'<button type="button" data-filter="{k}" aria-pressed="false">{v} <sup>{counts[k]}</sup></button>'
-              for k, v in KIND_LABEL.items() if counts[k]]
-    return f"""<div class="controls">
-  <div class="filters" role="group" aria-label="Filter by type">{''.join(chips)}</div>
-</div>"""
-
-
 def page_head(label, title, sub="", extra=""):
-    """The header block every page shares: label line, title, subtitle, hairline row."""
+    """The header block every page shares: label line, title, optional subtitle and extra row."""
     return f"""<header class="post-head">
   <p class="post-no">{label}</p>
   <h1>{title}</h1>
@@ -412,7 +413,8 @@ def render_index(posts):
 {signup()}
 {grid(posts, root)}
 </div>"""
-    return layout(CFG["title"], body, root, cls="home", section="index", image=posts[0].cover)
+    return layout(CFG["title"], body, root, path="", cls="home", section="index",
+                  image=posts[0].cover if posts else "")
 
 
 def render_post(p):
@@ -441,16 +443,19 @@ def render_post(p):
   </div>
   {signup()}
 </article>"""
-    return layout(p.title, body, root, desc=p.excerpt, image=p.cover, cls="post-page")
+    return layout(p.title, body, root, path=f"posts/{p.slug}/", desc=p.excerpt, image=p.cover, cls="post-page")
 
 
-def render_list(title, intro, posts, root, section=""):
+def render_tag(tag, posts):
+    root = "../../"
+    title = tag.capitalize()
+    intro = f"{len(posts)} entr{'ies' if len(posts) != 1 else 'y'} tagged {esc(tag)}."
     body = f"""<div class="sheet">
-{page_head('Tag <span>/ <a href="../">all tags</a></span>', esc(title), intro, controls(posts))}
+{page_head('Tag <span>/ <a href="../">all tags</a></span>', esc(title), intro)}
 {grid(posts, root)}
 {signup()}
 </div>"""
-    return layout(title, body, root, cls="home", section=section)
+    return layout(title, body, root, path=f"tags/{slugify(tag)}/", cls="home", section="tags")
 
 
 def render_archive(posts):
@@ -474,7 +479,7 @@ def render_archive(posts):
 {''.join(rows)}</ol>
 {signup()}
 </div>"""
-    return layout("Archive", body, root, cls="archive-page", section="archive")
+    return layout("Archive", body, root, path="archive/", cls="archive-page", section="archive")
 
 
 def render_tags(tagmap):
@@ -486,7 +491,7 @@ def render_tags(tagmap):
 <ul class="taglist">{items}</ul>
 {signup()}
 </div>"""
-    return layout("Tags", body, root, cls="tags-page", section="tags")
+    return layout("Tags", body, root, path="tags/", cls="tags-page", section="tags")
 
 
 def render_page(path):
@@ -497,11 +502,12 @@ def render_page(path):
   {f'<p class="post-sub">{esc(meta["subtitle"])}</p>' if meta.get('subtitle') else ''}</header>
   <div class="prose">{markdown(text, root)}</div>
   {signup() if path.stem == 'about' else ''}</article>"""
-    return layout(meta["title"], body, root, cls="post-page", section=path.stem)
+    return layout(meta["title"], body, root, path=f"{path.stem}/", desc=meta.get("subtitle", ""),
+                  cls="post-page", section=path.stem)
 
 
 def render_feed(posts):
-    base = CFG["site_url"].rstrip("/") + "/"
+    base = absolute("")
     items = []
     for p in posts[:20]:
         when = dt.datetime.combine(p.date, dt.time(12), tzinfo=dt.timezone.utc)
@@ -512,6 +518,12 @@ def render_feed(posts):
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0"><channel><title>{esc(CFG['title'])}</title><link>{base}</link>
 <description>{esc(CFG['description'])}</description>{''.join(items)}</channel></rss>"""
+
+
+def render_sitemap(paths):
+    urls = "".join(f"<url><loc>{esc(absolute(p))}</loc></url>" for p in paths)
+    return ('<?xml version="1.0" encoding="utf-8"?>\n'
+            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
 
 
 def render_404():
@@ -552,14 +564,17 @@ def build():
             tagmap.setdefault(t, []).append(p)
     write(OUT / "tags" / "index.html", render_tags(tagmap))
     for t, ps in tagmap.items():
-        write(OUT / "tags" / slugify(t) / "index.html",
-              render_list(t.capitalize(), f"{len(ps)} entr{'ies' if len(ps) != 1 else 'y'} tagged {esc(t)}.", ps, "../../", "tags"))
+        write(OUT / "tags" / slugify(t) / "index.html", render_tag(t, ps))
 
     write(OUT / "archive" / "index.html", render_archive(posts))
     for page in (CONTENT / "pages").glob("*.md"):
         write(OUT / page.stem / "index.html", render_page(page))
     write(OUT / "feed.xml", render_feed(posts))
     write(OUT / "404.html", render_404())
+    pages = ["", "archive/", "tags/"] + [f"{pg.stem}/" for pg in (CONTENT / "pages").glob("*.md")]
+    pages += [f"tags/{slugify(t)}/" for t in tagmap] + [f"posts/{p.slug}/" for p in posts]
+    write(OUT / "sitemap.xml", render_sitemap(pages))
+    write(OUT / "robots.txt", f"User-agent: *\nAllow: /\nSitemap: {absolute('sitemap.xml')}\n")
     (OUT / ".nojekyll").touch()
     if WATCH:
         (OUT / "__build").write_text(str(time.time()))
@@ -569,8 +584,10 @@ def build():
 def build_coming_soon():
     """Holding page for the live site: one page, no posts, no media, not indexed."""
     clean_out()
-    shutil.copytree(STATIC / "assets", OUT / "assets")
-    site = esc(CFG["title"])
+    (OUT / "assets").mkdir()
+    for name in ("style.css", "favicon.svg"):
+        shutil.copy(STATIC / "assets" / name, OUT / "assets" / name)
+    site, base = esc(CFG["title"]), CFG.get("base_path", "/")
     page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -580,21 +597,18 @@ def build_coming_soon():
 <title>{site} — Coming soon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Inter+Tight:wght@500..800&display=swap">
-<link rel="stylesheet" href="/assets/style.css">
-<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="{base}assets/style.css">
+<link rel="icon" href="{base}assets/favicon.svg">
 </head>
 <body class="soon">
 <main id="main">
-  <div class="sheet">
-    <header class="post-head">
-      <h1>Coming soon.</h1>
-    </header>
-  </div>
+  <div class="sheet"><header class="post-head"><h1>Coming soon.</h1></header></div>
 </main>
 </body>
 </html>"""
     write(OUT / "index.html", page)
     write(OUT / "404.html", page)
+    write(OUT / "robots.txt", "User-agent: *\nDisallow: /\n")
     (OUT / ".nojekyll").touch()
     print(f"Built coming-soon page → {OUT.relative_to(ROOT)}/")
 
@@ -611,8 +625,11 @@ def serve(port):
     import functools
     import http.server
     import threading
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
-    handler.func.log_message = lambda *a: None
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+    handler = functools.partial(Quiet, directory=str(OUT))
     server = http.server.ThreadingHTTPServer(("", port), handler)
     print(f"Serving on http://localhost:{port}  (Ctrl+C to stop)", flush=True)
     if WATCH:

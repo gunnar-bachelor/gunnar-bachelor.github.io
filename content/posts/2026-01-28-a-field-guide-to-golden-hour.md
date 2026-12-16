@@ -8,7 +8,7 @@ cover: /media/img/img-25.jpg
 ---
 Code and photography have more in common than people think. Both reward patience, both punish shortcuts, and both are mostly about deciding what to leave out.
 
-![](/media/img/img-25.jpg "Where it started."){.wide}
+![](/media/img/img-25.jpg "Where it started.")
 
 On the last evening, the light did something I've only seen a handful of times: it went pink, then violet, then a strange luminous grey that made everything look hand-tinted. Nobody else on the beach seemed to notice.
 

@@ -9,7 +9,7 @@ cover_video: /media/video/kenburns-a.mp4
 ---
 There's a version of this hobby that's all about gear, and I understand the appeal. But the photographs I return to were almost all taken with whatever was in my pocket at the time.
 
-![](/media/img/img-14.jpg "Where it started."){.wide}
+![](/media/img/img-14.jpg "Where it started.")
 
 Simple rules, repeated many times, produce astonishing complexity. That's true of cellular automata, of fractals, of weather, and maybe of most good habits.
 

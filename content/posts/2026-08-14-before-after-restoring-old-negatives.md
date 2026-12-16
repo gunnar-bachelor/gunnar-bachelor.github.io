@@ -12,7 +12,7 @@ We set off later than planned, which turned out to be lucky. By the time we reac
 
 Code and photography have more in common than people think. Both reward patience, both punish shortcuts, and both are mostly about deciding what to leave out.
 
-::compare before="/media/img/restore-before.jpg" after="/media/img/restore-after.jpg" caption="Drag the handle: the raw scan versus the restored frame." size="wide"
+::compare before="/media/img/restore-before.jpg" after="/media/img/restore-after.jpg" caption="Drag the handle: the raw scan versus the restored frame."
 
 I printed the whole roll at postcard size and laid it out on the floor. Seen together, the pictures told a different story than any one of them alone: less about places, more about a mood that followed me around all week.
 

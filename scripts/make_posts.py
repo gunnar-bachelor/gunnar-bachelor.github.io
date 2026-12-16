@@ -80,15 +80,15 @@ def build(rng, recipe, title, cover_video):
     imgs = rng.sample([i for i in range(1, 37)], 12)
     b = []
     if recipe == "photo":
-        b += [paras[0], paras[1], f'![]({im(imgs[0])} "First light, before anyone else was awake."){{.wide}}',
+        b += [paras[0], paras[1], f'![]({im(imgs[0])} "First light, before anyone else was awake."){}',
               f"## {heads[0]}", paras[2], f"![]({im(imgs[1])})", paras[3],
-              f'![]({im(imgs[2])} "The colour shifted every few minutes."){{.full}}',
+              f'![]({im(imgs[2])} "The colour shifted every few minutes."){}',
               f"## {heads[1]}", paras[4], ":::gallery", *[f"![]({im(i)})" for i in imgs[3:9]], ":::", paras[5]]
     elif recipe == "gallery":
         b += [paras[0], ":::gallery", *[f'![](%s "Frame %d")' % (im(i), k + 1) for k, i in enumerate(imgs[:12])], ":::",
               paras[1], f":::pullquote\n{paras[2].split('.')[0]}.\n:::", paras[3]]
     elif recipe in ("video", "videocode"):
-        b += [paras[0], f'::video src="/media/video/{cover_video}.mp4" caption="The full clip. Hit play, or scrub through it." size="wide"',
+        b += [paras[0], f'::video src="/media/video/{cover_video}.mp4" caption="The full clip. Hit play, or scrub through it."',
               f"## {heads[0]}", paras[1], paras[2]]
         if recipe == "videocode":
             b += [CODE, paras[3]]
@@ -101,20 +101,20 @@ def build(rng, recipe, title, cover_video):
               f"## {heads[2]}", paras[8]]
     elif recipe == "essaypics":
         b += [paras[0], paras[1], f'![]({im(imgs[0])} "Grain is information, not damage.")', f"## {heads[0]}",
-              paras[2], paras[3], f'![]({im(imgs[1])}){{.wide}}', paras[4], f"## {heads[1]}", paras[5], paras[6]]
+              paras[2], paras[3], f'![]({im(imgs[1])}){}', paras[4], f"## {heads[1]}", paras[5], paras[6]]
     elif recipe == "mixed":
-        b += [paras[0], f'![]({im(imgs[0])} "Where it started."){{.wide}}', paras[1], f"## {heads[0]}", paras[2]]
+        b += [paras[0], f'![]({im(imgs[0])} "Where it started."){}', paras[1], f"## {heads[0]}", paras[2]]
         if cover_video:
             b += [f'::video src="/media/video/{cover_video}.mp4" caption="Thirty seconds of standing still, compressed to eight."']
         b += [f":::note\n**Kit:** one body, a 35mm lens, a spare battery, and a thermos.\n:::", paras[3],
               ":::gallery", *[f"![]({im(i)})" for i in imgs[1:5]], ":::", f"## {heads[1]}", paras[4], paras[5]]
     elif recipe == "compare":
         b += [paras[0], f"## {heads[0]}", paras[1],
-              '::compare before="/media/img/restore-before.jpg" after="/media/img/restore-after.jpg" caption="Drag the handle: the raw scan versus the restored frame." size="wide"',
+              '::compare before="/media/img/restore-before.jpg" after="/media/img/restore-after.jpg" caption="Drag the handle: the raw scan versus the restored frame."',
               paras[2], f"## {heads[1]}", "1. Scan at the highest resolution the film allows\n2. Dust removal by hand, not by algorithm\n"
               "3. Correct the colour cast with a neutral reference\n4. Stop before it looks digital", paras[3]]
     elif recipe == "embed":
-        b += [paras[0], paras[1], '::youtube id="aqz-KE-bpKQ" caption="A good example of pacing: Big Buck Bunny (CC-BY Blender Foundation)." size="wide"',
+        b += [paras[0], paras[1], '::youtube id="aqz-KE-bpKQ" caption="A good example of pacing: Big Buck Bunny (CC-BY Blender Foundation)."',
               f"## {heads[0]}", paras[2], f"> {paras[3]}", paras[4], f"## {heads[1]}", paras[5]]
     elif recipe == "tools":
         b += [paras[0], f"## {heads[0]}",

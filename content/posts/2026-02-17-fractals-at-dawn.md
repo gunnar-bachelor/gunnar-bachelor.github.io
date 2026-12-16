@@ -9,7 +9,7 @@ cover_video: /media/video/sierpinski.mp4
 ---
 There's a version of this hobby that's all about gear, and I understand the appeal. But the photographs I return to were almost all taken with whatever was in my pocket at the time.
 
-::video src="/media/video/sierpinski.mp4" caption="The full clip. Hit play, or scrub through it." size="wide"
+::video src="/media/video/sierpinski.mp4" caption="The full clip. Hit play, or scrub through it."
 
 ## What I brought
 

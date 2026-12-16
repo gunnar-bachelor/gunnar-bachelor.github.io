@@ -18,7 +18,7 @@ On the last evening, the light did something I've only seen a handful of times: 
 
 Simple rules, repeated many times, produce astonishing complexity. That's true of cellular automata, of fractals, of weather, and maybe of most good habits.
 
-![](/media/img/img-25.jpg){.wide}
+![](/media/img/img-25.jpg)
 
 If there's a lesson in any of this, it's to carry the camera even when you don't feel like it. The days you don't feel like it are usually the days something happens.
 

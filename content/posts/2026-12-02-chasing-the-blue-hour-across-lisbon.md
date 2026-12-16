@@ -11,7 +11,7 @@ Code and photography have more in common than people think. Both reward patience
 
 I keep a small notebook for things that don't make it into photographs: the smell of a bakery at 6am, the sound of a tram turning, a phrase overheard on a bench. Later they turn into captions, or titles, or nothing at all.
 
-![](/media/img/img-35.jpg "First light, before anyone else was awake."){.wide}
+![](/media/img/img-35.jpg "First light, before anyone else was awake.")
 
 ## Looking back
 
@@ -21,7 +21,7 @@ I tried to describe the place to a friend afterwards and couldn't. So here are t
 
 If there's a lesson in any of this, it's to carry the camera even when you don't feel like it. The days you don't feel like it are usually the days something happens.
 
-![](/media/img/img-19.jpg "The colour shifted every few minutes."){.full}
+![](/media/img/img-19.jpg "The colour shifted every few minutes.")
 
 ## Getting there
 
