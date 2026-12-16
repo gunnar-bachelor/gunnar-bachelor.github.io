@@ -64,7 +64,7 @@ Swiss/brutalist and dark-only. Blocks sit on a centre axis and the text inside t
 
 ## Newsletter (Listmonk)
 
-A signup form sits between the header and the grid on the index, at the end of each post and on the About page. It's a plain HTML form that posts to Listmonk's public `/subscription/form` endpoint, so no JavaScript or CORS setup is needed. Configure it in `config.json`:
+A signup form sits between the header and the grid on the index, and at the bottom of every post, the archive, the tags page, each tag page and the About page. It's a plain HTML form that posts to Listmonk's public `/subscription/form` endpoint, so no JavaScript or CORS setup is needed. Configure it in `config.json`:
 
 ```json
 "newsletter": {

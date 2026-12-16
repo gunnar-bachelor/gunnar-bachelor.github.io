@@ -80,7 +80,7 @@ main { max-width: calc(var(--col) + var(--pad) * 2); margin: 0 auto; padding-inl
 .grid { margin-top: 2.5rem; }
 .tile[hidden] { display: none; }
 .tile a { display: block; }
-.tile-media { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--soft); }
+.tile-media { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--soft); }
 .tile-media img, .tile-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tile-preview { opacity: 0; transition: opacity .3s; }
 .tile.playing .tile-preview { opacity: 1; }
@@ -228,7 +228,7 @@ dialog.lightbox::backdrop { background: transparent; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .signup { margin-top: 4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .signup .label { font: 400 .8125rem var(--sans); letter-spacing: 0; color: var(--muted); margin: 0 0 1rem; }
-.home .signup { margin-top: 2.5rem; }
+.post-head + .signup { margin-top: 2.5rem; }  /* index: directly under the header */
 .signup-text { font: 600 clamp(1.25rem, 2.5vw, 1.6rem)/1.2 var(--display); letter-spacing: -0.02em; margin: 0 0 1.5rem; max-width: 30ch; }
 .signup-form { display: flex; }
 .signup-form input[type="email"] { flex: 1; min-width: 0; font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--line); border-right: 0; border-radius: 0; padding: .8rem 1rem; }

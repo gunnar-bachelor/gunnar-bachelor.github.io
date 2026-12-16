@@ -448,6 +448,7 @@ def render_list(title, intro, posts, root, section=""):
     body = f"""<div class="sheet">
 {page_head('Tag <span>/ <a href="../">all tags</a></span>', esc(title), intro, controls(posts))}
 {grid(posts, root)}
+{signup()}
 </div>"""
     return layout(title, body, root, cls="home", section=section)
 
@@ -471,6 +472,7 @@ def render_archive(posts):
 <ol class="archive">
 <li class="head"><span class="n">No.</span><span class="th"></span><span class="t">Title</span><span class="k">Type</span><span class="d">Date</span></li>
 {''.join(rows)}</ol>
+{signup()}
 </div>"""
     return layout("Archive", body, root, cls="archive-page", section="archive")
 
@@ -482,6 +484,7 @@ def render_tags(tagmap):
     body = f"""<div class="sheet">
 {page_head(f"Tags <span>/ {len(tagmap)} subjects</span>", "Tags", "Every subject, by number of entries.")}
 <ul class="taglist">{items}</ul>
+{signup()}
 </div>"""
     return layout("Tags", body, root, cls="tags-page", section="tags")
 
