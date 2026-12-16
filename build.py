@@ -309,8 +309,12 @@ def layout(title, body, root, *, path=None, desc="", image="", cls="", section="
             for key, label, href in items)
     nav = links([("index", "Index", ""), ("archive", "Archive", "archive/"),
                  ("tags", "Tags", "tags/"), ("about", "About", "about/")])
-    social = "".join(f'<a href="{esc(s["url"])}" rel="me noopener" target="_blank">{esc(s["label"])}<span class="ext"> ↗</span></a>'
-                     for s in CFG.get("social", []) if s.get("url"))
+    def contact(item):
+        url, label = esc(item["url"]), esc(item["label"])
+        if url.startswith("http"):  # external profile: new tab, rel=me for profile verification
+            return f'<a href="{url}" rel="me noopener" target="_blank">{label}<span class="ext"> ↗</span></a>'
+        return f'<a href="{url}">{label}</a>'  # mailto: and the like
+    social = "".join(contact(s) for s in CFG.get("social", []) if s.get("url"))
     return f"""<!doctype html>
 <html lang="en">
 <head>

@@ -85,10 +85,13 @@ A signup form sits under the header on the index, and at the bottom of every pos
 - Remove the `newsletter` block (or empty `listmonk_url`) to hide the forms.
 
 ## Social links
-Links in the header after the nav, from `social` in `config.json`. They open in a new tab and carry `rel="me"`. Add more entries in the same shape; entries with an empty `url` are hidden.
+Links in the header after the nav, from `social` in `config.json`. Web links open in a new tab and carry `rel="me"`; `mailto:` links open the visitor's mail app. Add more entries in the same shape; entries with an empty `url` are hidden.
 
 ```json
-"social": [{ "label": "X", "url": "https://x.com/your_handle" }]
+"social": [
+  { "label": "X", "url": "https://x.com/your_handle" },
+  { "label": "Email", "url": "mailto:you@example.com" }
+]
 ```
 
 ## Design

@@ -8,11 +8,15 @@
   "social": [
     {
       "label": "X",
-      "url": "https://x.com/YOUR_HANDLE"
+      "url": "https://x.com/gunnar_bachelor"
+    },
+    {
+      "label": "Email",
+      "url": "mailto:hello@gunnarbachelor.com"
     }
   ],
   "newsletter": {
-    "listmonk_url": "https://lists.example.com",
+    "listmonk_url": "https://lists.gunnarbachelor.com",
     "lists": [
       "00000000-0000-0000-0000-000000000000"
     ],
