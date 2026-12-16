@@ -1,8 +1,8 @@
 {
-  "title": "Parallax",
+  "title": "Gunnar Bachelor",
   "description": "A journal of images, motion and words — notes from walking around with a camera and making things.",
-  "site_url": "https://USERNAME.github.io/REPO",
-  "base_path": "/REPO/",
+  "site_url": "https://gunnar-bachelor.github.io",
+  "base_path": "/",
   "footer": "Placeholder content. Replace everything in content/.",
   "tagline": "Images, motion and words."
 }
