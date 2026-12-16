@@ -541,8 +541,42 @@ def build():
     print(f"Built {len(posts)} posts, {len(tagmap)} tags → {OUT.relative_to(ROOT)}/")
 
 
+def build_coming_soon():
+    """Holding page for the live site: one page, no posts, no media, not indexed."""
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    shutil.copytree(STATIC / "assets", OUT / "assets")
+    site = esc(CFG["title"])
+    page = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{site} — Coming soon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Inter+Tight:wght@500..800&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="/assets/favicon.svg">
+</head>
+<body class="soon">
+<main id="main">
+  <div class="sheet">
+    <header class="post-head">
+      <h1>Coming soon.</h1>
+    </header>
+  </div>
+</main>
+</body>
+</html>"""
+    write(OUT / "index.html", page)
+    write(OUT / "404.html", page)
+    (OUT / ".nojekyll").touch()
+    print(f"Built coming-soon page → {OUT.relative_to(ROOT)}/")
+
+
 if __name__ == "__main__":
-    build()
+    build_coming_soon() if "--coming-soon" in sys.argv else build()
     if "--serve" in sys.argv:
         import functools
         import http.server

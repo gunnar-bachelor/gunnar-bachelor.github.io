@@ -57,4 +57,6 @@ For long or large videos, upload to YouTube or Vimeo and embed them.
 Swiss/brutalist and dark-only. Blocks sit on a centre axis and the text inside them is flush left. Sans serif only (Inter Tight + Inter), hairline rules, near-black background with one signal red (`--accent`). The index is a 2-column image grid with type filters. Every page uses the same centred column (`--col`) and the same header block: a label line, title, subtitle, and a hairline row (post metadata on posts, filters on the index). The header bar and footer align to the column edges, and the index, tag pages and the "More" row on posts all use the same 2-column grid. All styling is in `static/assets/style.css`, and the variables at the top control the palette, widths and fonts.
 
 ## Dummy content
+**Coming-soon mode:** the workflow currently runs `python build.py --coming-soon`, which publishes only a holding page (not indexed by search engines). Remove `--coming-soon` from `.github/workflows/pages.yml` to launch the full site. Local builds are unaffected.
+
 `scripts/make_media.sh` and `scripts/make_posts.py` generated the placeholder media and posts. Delete `content/posts/*`, `static/media/*` and `scripts/` once you have real content.
